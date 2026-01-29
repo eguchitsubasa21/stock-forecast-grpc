@@ -1,0 +1,46 @@
+syntax = "proto3";
+package finance.forecast;
+
+service ForecastService {
+  rpc Predict (PredictRequest) returns (PredictResponse);
+  rpc StreamPrices (PriceStreamRequest) returns (stream PricePoint);
+}
+
+message PredictRequest {
+  string symbol = 1;        // "NVDA"
+  string as_of_date = 2;    // "2026-01-15"
+  int32 horizon_days = 3;   // 30
+  repeated Feature features = 4; // 任意: sentiment_scoreなど
+}
+
+message Feature {
+  string name = 1;
+  double value = 2;
+}
+
+message PredictResponse {
+  string symbol = 1;
+  string model_version = 2;
+  repeated ForecastPoint points = 3;
+  string narrative = 4; // 任意: LLMで文章生成するならここ
+}
+
+message ForecastPoint {
+  string date = 1;      // "2026-02-14"
+  double yhat = 2;
+  double yhat_lower = 3;
+  double yhat_upper = 4;
+}
+
+message PriceStreamRequest {
+  string symbol = 1;
+  string start = 2;       // "2025-12-01"
+  string end = 3;         // "2026-01-15"
+  int32 chunk_size = 4;   // 例: 1000
+}
+
+message PricePoint {
+  int64 ts_unix_ms = 1;
+  double close = 2;
+  double volume = 3;
+}
